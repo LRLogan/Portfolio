@@ -617,5 +617,13 @@ export const skills = [
   {
     name: "GitKraken",
     logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/gitkraken/default.svg"
+  },
+  {
+    name: "Python",
+    logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/python/default.svg"
+  },
+  {
+    name: "Pandas",
+    logo: "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/pandas/default.svg" 
   }
 ];

@@ -35,7 +35,7 @@ const skillCategories = [
     label: "Languages & Data",
     speed: 31000,
     direction: "reverse",
-    skills: getSkillsByName(["C#", "C++", "MYSQL", "JavaScript", "HTML", "CSS", "Node.js"])
+    skills: getSkillsByName(["C#", "C++", "MYSQL", "JavaScript", "HTML", "CSS", "Node.js", "Python", "Pandas"])
   },
   {
     label: "Tools & Platforms",
