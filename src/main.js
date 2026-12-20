@@ -5,6 +5,7 @@ import { renderMap, renderWaypoints, createMapControls } from "./navigation/mapP
 import { createIntroAnimations } from "./animations/introAnimations.js";
 import { createProjectPageAnimations } from "./animations/projectAnimations.js";
 import { createTypewriter } from "./animations/typewriter.js";
+import { createContourBackground } from "./animations/contourBackground.js";
 import { featuredProjectIds, profile, projectCategories, projects, skills } from "./data/projects.js";
 import bannerVideo from "./media/backgroundTerrainAnimV2.mp4";
 import imgOfMe from "./media/ImgOfMe2.jpg";
@@ -20,6 +21,7 @@ const routes = {
 
 const app = document.querySelector("#app");
 let landscape = null;
+let originalBackground = null;
 let currentView = null;
 let navigationId = 0;
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -87,6 +89,7 @@ function renderShell(activeRoute) {
     <div class="site-shell">
       <a class="skip-to-content" href="#page">Skip to content</a>
       <div class="topographic-layer is-loading" aria-hidden="true"></div>
+      <canvas class="contour-background original-contours" aria-hidden="true"></canvas>
       <div class="background-softener" aria-hidden="true"></div>
       <nav class="map-waypoints is-loading" aria-label="Map waypoints">${renderWaypoints()}</nav>
       <header class="topbar">
@@ -153,6 +156,12 @@ async function render(event) {
   clearProjectPageAnimations();
   clearTypewriter();
   document.documentElement.dataset.view = activeRoute;
+  if (activeRoute === "map") {
+    originalBackground?.stop();
+    originalBackground = null;
+  } else if (!originalBackground) {
+    originalBackground = createContourBackground(document.querySelector(".original-contours"));
+  }
   page.classList.toggle("page--map", activeRoute === "map");
   page.inert = false;
   labels.inert = activeRoute !== "map";
@@ -167,6 +176,7 @@ async function render(event) {
   });
   document.querySelector(".footer-map-link").hidden = activeRoute === "map";
   routes[activeRoute](page);
+  if (activeRoute === "map") landscape?.refresh();
   mapControls.sync();
   document.title = `${names[destination]} | Logan Larrondo Portfolio`;
   window.scrollTo(0, 0);
@@ -728,6 +738,7 @@ import("./animations/topographicMap.js").then(({ createLandscape }) => {
 
 if (import.meta.hot) import.meta.hot.dispose(() => {
   landscape?.stop();
+  originalBackground?.stop();
   mapControls.stop();
   clearIntroAnimations();
   clearProjectPageAnimations();

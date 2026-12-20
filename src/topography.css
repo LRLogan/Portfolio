@@ -46,7 +46,7 @@ button:focus-visible {
   position: fixed;
   inset: 0;
   z-index: 0;
-  opacity: .4;
+  opacity: 0;
   pointer-events: none;
   transition: opacity 500ms ease;
 }
@@ -74,8 +74,11 @@ html[data-view="map"] .background-softener {
 }
 
 html:not([data-view="map"]) .background-softener {
-  background: rgb(9 13 16 / 70%);
+  background: rgb(9 13 16 / 38%);
 }
+
+.original-contours { transition: opacity 400ms ease; }
+html[data-view="map"] .original-contours { opacity: 0; }
 
 html[data-view="map"] .site-shell { padding-bottom: 0; }
 html[data-view="map"] .page { pointer-events: none; }
@@ -84,7 +87,7 @@ html[data-view="map"] .page button { pointer-events: auto; }
 
 .portfolio-map {
   position: relative;
-  min-height: 540px;
+  min-height: 650px;
   height: calc(100svh - var(--navigation-height) - 63px);
 }
 
@@ -98,7 +101,7 @@ html[data-view="map"] .page button { pointer-events: auto; }
 .map-introduction .banner-code {
   display: block;
   color: var(--accent-2);
-  font-size: .63rem;
+  font-size: .85rem;
   letter-spacing: .14em;
 }
 
@@ -123,11 +126,11 @@ html[data-view="map"] .page button { pointer-events: auto; }
 }
 
 .map-introduction p {
-  max-width: 375px;
+  max-width: 410px;
   margin: 0;
   color: var(--muted);
-  font-size: .93rem;
-  line-height: 1.85;
+  font-size: 1.12rem;
+  line-height: 1.75;
 }
 
 .map-project-link {
@@ -138,7 +141,7 @@ html[data-view="map"] .page button { pointer-events: auto; }
   padding: 12px 18px;
   border: 1px solid var(--line);
   background: var(--surface);
-  font-size: .76rem;
+  font-size: .95rem;
   font-weight: 700;
   transition: background 180ms, border-color 180ms;
 }
@@ -154,14 +157,14 @@ html[data-view="map"] .page button { pointer-events: auto; }
   align-items: center;
   gap: 15px;
   color: var(--accent);
-  font-size: .64rem;
+  font-size: .85rem;
   font-weight: 700;
   letter-spacing: .12em;
   line-height: 1.9;
 }
 
 .map-cross { color: var(--accent-hot); font-size: 2.1rem; font-weight: 400; }
-.map-reading-note small { color: var(--muted); font-size: .62rem; font-weight: 400; letter-spacing: 0; }
+.map-reading-note small { color: var(--muted); font-size: .86rem; font-weight: 400; letter-spacing: 0; }
 
 .map-survey {
   position: absolute;
@@ -170,7 +173,7 @@ html[data-view="map"] .page button { pointer-events: auto; }
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: .46rem;
+  font-size: .75rem;
   letter-spacing: .1em;
   color: var(--muted);
 }
@@ -185,7 +188,7 @@ html[data-view="map"] .page button { pointer-events: auto; }
   align-items: center;
   gap: 12px;
   color: var(--muted);
-  font-size: .52rem;
+  font-size: .75rem;
   letter-spacing: .11em;
 }
 
@@ -236,14 +239,14 @@ html:not([data-view="map"]) .map-waypoints {
   height: 25px;
   border: 1px solid var(--map-line-soft);
   color: var(--map-line);
-  font-size: .56rem;
+  font-size: .72rem;
   font-weight: 700;
 }
 
 .waypoint-copy { display: block; white-space: nowrap; }
-.waypoint-copy strong { display: block; color: var(--text); font-size: .77rem; font-weight: 700; }
-.waypoint-copy > span { display: block; margin-top: 6px; color: var(--muted); font-size: .54rem; }
-.waypoint-arrow { color: var(--accent-2); font-size: .8rem; margin-left: 9px; align-self: start; }
+.waypoint-copy strong { display: block; color: var(--text); font-size: .95rem; font-weight: 700; }
+.waypoint-copy > span { display: block; margin-top: 6px; color: var(--muted); font-size: .72rem; }
+.waypoint-arrow { color: var(--accent-2); font-size: 1.05rem; margin-left: 9px; align-self: start; }
 .waypoint-stem { width: 1px; height: 34px; background: linear-gradient(var(--map-line), var(--map-line-soft)); }
 .waypoint-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--map-line); box-shadow: 0 0 0 5px var(--map-line-soft), 0 0 17px var(--map-line); }
 .waypoint.offscreen { visibility: hidden; }
@@ -286,20 +289,20 @@ html:not([data-view="map"]) .map-waypoints {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  min-height: 47px;
-  padding: 10px clamp(16px, 4vw, 48px);
+  min-height: 58px;
+  padding: 12px clamp(16px, 4vw, 48px);
   background: rgb(9 16 21 / 92%);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(16px);
-  font-size: .7rem;
+  font-size: 1rem;
 }
 
 .section-routebar a { display: flex; align-items: center; gap: 12px; font-weight: 700; }
 .section-routebar a span { color: var(--accent-hot); }
 .section-routebar a:hover { color: var(--accent-2); }
-.current-destination { color: var(--muted); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; }
+.current-destination { color: var(--muted); font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; }
 .intro-section,
-.project-card { scroll-margin-top: calc(var(--navigation-height) + 65px); }
+.project-card { scroll-margin-top: calc(var(--navigation-height) + 82px); }
 html[data-view="map"] .site-footer { margin-top: 0; padding-block: 21px; }
 .site-footer { flex-wrap: wrap; }
 
@@ -339,17 +342,17 @@ html[data-view="map"] .site-footer { margin-top: 0; padding-block: 21px; }
   .map-introduction { top: 10%; }
   .map-introduction h1 { font-size: 4.2rem; margin-block: 20px; }
   .map-introduction h1::after { margin-top: 22px; }
-  .map-introduction p { font-size: .8rem; }
+  .map-introduction p { font-size: 1.05rem; }
   .map-reading-note { bottom: 38px; }
 }
 
 @media (max-width: 1000px) {
   .waypoint-card { padding: 11px; gap: 8px; }
-  .waypoint-copy strong { font-size: .69rem; }
-  .waypoint-copy > span { font-size: .48rem; }
+  .waypoint-copy strong { font-size: .9rem; }
+  .waypoint-copy > span { font-size: .7rem; }
   .waypoint-arrow { margin-left: 2px; }
   .map-survey { display: none; }
-  .map-introduction p { font-size: .8rem; }
+  .map-introduction p { font-size: 1.05rem; }
 }
 
 @media (max-width: 820px) {
@@ -360,30 +363,32 @@ html[data-view="map"] .site-footer { margin-top: 0; padding-block: 21px; }
 }
 
 @media (max-width: 760px) {
-  .portfolio-map { min-height: 600px; }
+  .portfolio-map { height: max(800px, calc(100svh - var(--navigation-height) - 63px)); }
+  html[data-view="map"] .topographic-layer,
+  html[data-view="map"] .map-waypoints { position: absolute; }
   .map-introduction { top: 6%; left: 7%; width: 83%; }
-  .map-introduction .banner-code { font-size: .53rem; }
+  .map-introduction .banner-code { font-size: .75rem; }
   .map-introduction h1 { font-size: clamp(2.8rem, 9vw, 4.2rem); margin: 19px 0 16px; }
   .map-introduction h1::after { width: 34px; height: 2px; margin-top: 18px; }
-  .map-introduction p { font-size: .72rem; max-width: 330px; line-height: 1.7; }
-  .map-project-link { margin-top: 16px; font-size: .65rem; padding: 9px 13px; }
+  .map-introduction p { font-size: 1rem; max-width: 400px; line-height: 1.65; }
+  .map-project-link { margin-top: 16px; font-size: .9rem; padding: 9px 13px; }
   .map-introduction h1::after,
   .map-project-link { display: none; }
-  .map-reading-note { left: 7%; bottom: 28px; font-size: .55rem; gap: 10px; }
-  .map-reading-note small { font-size: .52rem; }
+  .map-reading-note { left: 7%; bottom: 42px; font-size: .75rem; gap: 10px; }
+  .map-reading-note small { font-size: .8rem; }
   .map-cross { font-size: 1.6rem; }
-  .map-gesture-hint { left: 7%; right: auto; bottom: 2px; font-size: .42rem; gap: 9px; }
+  .map-gesture-hint { left: 7%; right: auto; bottom: 3px; font-size: .65rem; gap: 9px; }
   .map-controls { top: auto; bottom: 88px; right: 5%; gap: 5px; }
   .map-controls button { width: 30px; height: 30px; font-size: 1rem; }
   .waypoint-card { padding: 9px; gap: 7px; }
-  .waypoint-copy strong { font-size: .65rem; }
+  .waypoint-copy strong { font-size: .85rem; }
   .waypoint-copy > span { display: none; }
-  .waypoint-number { width: 19px; height: 19px; font-size: .48rem; }
-  .waypoint-arrow { margin-left: 2px; font-size: .6rem; }
+  .waypoint-number { width: 21px; height: 21px; font-size: .65rem; }
+  .waypoint-arrow { margin-left: 2px; font-size: .85rem; }
   .waypoint-stem { height: 23px; }
   .waypoint-dot { width: 5px; height: 5px; }
   .section-routebar { padding-inline: 18px; }
-  .site-footer { font-size: .57rem; letter-spacing: .06em; gap: 12px; }
+  .site-footer { font-size: .75rem; letter-spacing: .06em; gap: 12px; }
   .map-waypoints.is-loading .waypoint:nth-child(1),
   .map-waypoints.labels-fallback .waypoint:nth-child(1) { left: 25% !important; top: 57% !important; }
   .map-waypoints.is-loading .waypoint:nth-child(2),
@@ -400,12 +405,16 @@ html[data-view="map"] .site-footer { margin-top: 0; padding-block: 21px; }
   .brand { width: 100%; min-height: 30px; }
   .nav { flex-basis: 100%; height: 49px; justify-content: space-between; gap: 0; }
   .nav a { min-height: 44px; min-width: 60px; font-size: .72rem; padding-inline: 15px; }
-  .portfolio-map { min-height: 590px; }
   .map-introduction { top: 4%; }
   .map-introduction h1 { font-size: 2.8rem; line-height: 1; }
-  .map-introduction p { max-width: 310px; }
+  .map-introduction p { max-width: 330px; }
   .map-introduction h1::after,
   .map-project-link { display: none; }
+}
+
+@media (max-width: 380px) {
+  .current-destination { font-size: .75rem; letter-spacing: .02em; }
+  .section-routebar { gap: 10px; padding-inline: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

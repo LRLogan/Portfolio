@@ -13,7 +13,7 @@ export function createLandscape(container, labels, reducedMotion) {
   } catch {
     container.classList.add('landscape-fallback');
     labels.classList.add('labels-fallback');
-    return { setRoute() {}, setView() {}, zoom() {}, setPalette() {}, setMotion() {}, setReducedMotion() {}, stop() {} };
+    return { setRoute() {}, setView() {}, zoom() {}, setPalette() {}, setMotion() {}, setReducedMotion() {}, refresh() {}, stop() {} };
   }
   container.appendChild(renderer.domElement);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
@@ -132,6 +132,7 @@ export function createLandscape(container, labels, reducedMotion) {
   let pointerX = 0, pointerY = 0, parallaxX = 0, parallaxY = 0;
   let dragTurn = 0, dragTilt = 0;
   const projected = new THREE.Vector3();
+  let heroBottom = 0;
 
   function resize() {
     if (stopped) return;
@@ -140,7 +141,13 @@ export function createLandscape(container, labels, reducedMotion) {
     camera.aspect = width / height;
     camera.fov = width < 760 ? 55 : 37;
     camera.updateProjectionMatrix();
-    anchors.forEach(anchor => { anchor.width = anchor.element.offsetWidth; });
+    anchors.forEach(anchor => {
+      anchor.width = anchor.element.offsetWidth;
+      anchor.height = anchor.element.offsetHeight;
+    });
+    const hero = document.querySelector('.map-introduction');
+    // Layout offsets stay stable while the page rotates during navigation.
+    heroBottom = hero ? hero.offsetTop + hero.offsetHeight + document.querySelector('#page').offsetTop : 0;
     if (width < 760) {
       targetDistance = routeName === 'map' ? 28 : 26;
       targetOffset = routeName === 'map' ? .3 : 4.3;
@@ -209,7 +216,7 @@ export function createLandscape(container, labels, reducedMotion) {
     if (!dirty && !ambient && before < .0001 && Math.abs(parallaxX) + Math.abs(parallaxY) < .0001) return;
     uniforms.uTime.value = time;
     land.rotation.y = turn + parallaxX;
-    land.position.set(offset, width < 760 ? -4.9 : -1.15, 0);
+    land.position.set(offset, width < 760 ? -6.3 : -1.15, 0);
     land.scale.y = relief;
     grid.position.y = land.position.y - .1;
     camera.position.set(0, Math.sin(tilt + parallaxY) * distance, Math.cos(tilt + parallaxY) * distance);
@@ -223,7 +230,9 @@ export function createLandscape(container, labels, reducedMotion) {
         const leftLimit = width < 760 ? halfLabel + 16 : width * .43 + halfLabel;
         const x = clamp((projected.x * .5 + .5) * width, leftLimit, width - halfLabel - 16);
         const rawY = (-projected.y * .5 + .5) * height;
-        const y = width < 760 ? clamp(rawY, height * .43, height - 190) : clamp(rawY, 185, height - 130);
+        const y = width < 760
+          ? clamp(rawY, Math.max(height * .43, heroBottom + anchor.height + 16), height - 190)
+          : clamp(rawY, 185, height - 130);
         anchor.element.style.left = `${x}px`;
         anchor.element.style.top = `${y}px`;
         anchor.element.style.zIndex = String(20 + Math.round((1-projected.z) * 100));
@@ -236,6 +245,7 @@ export function createLandscape(container, labels, reducedMotion) {
   animationFrame = requestAnimationFrame(frame);
 
   return {
+    refresh: resize,
     setRoute(name) {
       const old = routeName; routeName = name;
       if (old !== name) {

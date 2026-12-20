@@ -563,7 +563,11 @@ a {
   border-radius: var(--radius);
   background: var(--surface-strong);
   box-shadow: var(--shadow);
-  transition: border-color 180ms ease, background-color 180ms ease;
+  transition:
+    transform 280ms cubic-bezier(.2, .8, .2, 1),
+    box-shadow 280ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 
 .project-preview-card:hover {
@@ -578,6 +582,7 @@ a {
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border-bottom: 1px solid var(--line);
+  transition: transform 400ms cubic-bezier(.2, .8, .2, 1);
 }
 
 .project-preview-copy {
@@ -614,6 +619,22 @@ a {
 
 .project-preview-card:hover .project-preview-action {
   color: var(--accent-warn);
+}
+
+.project-preview-action > span { transition: transform 280ms ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .project-preview-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 54px rgb(0 0 0 / 42%), 0 0 22px rgb(255 140 0 / 7%);
+  }
+  .project-preview-card:hover > img { transform: scale(1.015); }
+  .project-preview-card:hover .project-preview-action > span { transform: translate(2px, -2px); }
+}
+
+.project-preview-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--accent-hot);
 }
 
 .glass-panel,
@@ -983,10 +1004,17 @@ button.project-toggle:hover {
   margin: 0 auto;
   padding: clamp(26px, 5vw, 54px);
   background:
-    radial-gradient(circle at 82% 12%, rgba(128, 255, 184, 0.09), transparent 30%),
-    linear-gradient(90deg, rgba(169, 191, 208, 0.08), transparent 36%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 44%),
-    rgba(16, 24, 28, 0.52);
+    radial-gradient(circle at 88% 10%, rgb(80 185 219 / 8%), transparent 38%),
+    radial-gradient(circle at 8% 92%, rgb(255 140 0 / 6%), transparent 38%),
+    linear-gradient(135deg, rgb(17 26 32 / 97%), rgb(9 16 21 / 94%));
+  border-color: rgb(80 185 219 / 22%);
+}
+
+.skills-section::before { border-color: rgb(240 220 192 / 6%); }
+.skills-section .skill-carousel-window::before {
+  background:
+    linear-gradient(90deg, rgb(80 185 219 / 12%), transparent 16%, transparent 84%, rgb(255 140 0 / 8%)),
+    repeating-linear-gradient(90deg, rgb(243 234 217 / 4%) 0 1px, transparent 1px 24px);
 }
 
 .skills-intro {
@@ -1162,6 +1190,10 @@ button.project-toggle:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .project-preview-card:hover,
+  .project-preview-card:focus-visible,
+  .project-preview-card:hover > img,
+  .project-preview-card:hover .project-preview-action > span { transform: none; }
   *,
   *::before,
   *::after {
