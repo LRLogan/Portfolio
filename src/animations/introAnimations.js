@@ -72,7 +72,6 @@ function runIntroLoad(root) {
       duration: 760
     }
   })
-    .add(".topbar", { opacity: [0, 1], y: [-72, 0], duration: 620 }, 0)
     .add(bannerFrame, { opacity: [0, 1], scale: [0.985, 1] }, 120)
     .add(titleLetters, {
       opacity: [0, 1],

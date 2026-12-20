@@ -1,5 +1,7 @@
 import "./styles.css";
-import { createContourBackground } from "./animations/contourBackground.js";
+import "./topography.css";
+import { resolveRoute as getMapDestination } from "./data/topography.js";
+import { renderMap, renderWaypoints, createMapControls } from "./navigation/mapPage.js";
 import { createIntroAnimations } from "./animations/introAnimations.js";
 import { createProjectPageAnimations } from "./animations/projectAnimations.js";
 import { createTypewriter } from "./animations/typewriter.js";
@@ -10,13 +12,17 @@ import resumePdf from "./media/Larrondo_Logan_Resume.pdf";
 
 // Route registry
 const routes = {
+  map: renderMap,
   intro: renderIntro,
   projects: renderProjects,
   contact: renderContact
 };
 
 const app = document.querySelector("#app");
-let contourBackground = null;
+let landscape = null;
+let currentView = null;
+let navigationId = 0;
+const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 let introAnimations = null;
 let projectPageAnimations = null;
 let typewriterAnimation = null;
@@ -67,7 +73,7 @@ const skillCategories = [
 // Routing helpers
 function getRoute() {
   const route = window.location.hash.slice(1).split("/")[0];
-  return Object.hasOwn(routes, route) ? route : "intro";
+  return Object.hasOwn(routes, route) ? route : "map";
 }
 
 function setRoute(route) {
@@ -79,22 +85,29 @@ function setRoute(route) {
 function renderShell(activeRoute) {
   app.innerHTML = `
     <div class="site-shell">
-      <canvas class="contour-background" aria-hidden="true"></canvas>
+      <a class="skip-to-content" href="#page">Skip to content</a>
+      <div class="topographic-layer is-loading" aria-hidden="true"></div>
       <div class="background-softener" aria-hidden="true"></div>
+      <nav class="map-waypoints is-loading" aria-label="Map waypoints">${renderWaypoints()}</nav>
       <header class="topbar">
-        <a class="brand" href="#intro" aria-label="Go to intro page">
+        <a class="brand" href="#map" aria-label="Logan Larrondo, return to map">
           <strong>// Logan Larrondo</strong>
         </a>
 
         <nav class="nav" aria-label="Main navigation">
+          ${renderNavLink("map", "Map", activeRoute)}
           ${renderNavLink("intro", "Intro", activeRoute)}
           ${renderNavLink("projects", "Projects", activeRoute)}
           ${renderNavLink("contact", "Contact", activeRoute)}
         </nav>
       </header>
-
+      <div class="section-routebar" hidden>
+        <a href="#map"><span aria-hidden="true">←</span> Return to map</a>
+        <span class="current-destination"></span>
+      </div>
       <main id="page" class="page" tabindex="-1"></main>
       ${renderFooter()}
+      <div class="route-announcement" role="status" aria-live="polite"></div>
     </div>
   `;
 }
@@ -108,23 +121,77 @@ function renderFooter() {
   return `
     <footer class="site-footer">
       <span>Logan Larrondo</span>
+      <a href="#map" class="footer-map-link">Return to map <span aria-hidden="true">↗</span></a>
       <a href="#contact">Contact</a>
     </footer>
   `;
 }
 
 // re-render listener for page change
-function render(event) {
-  clearContourBackground();
+async function render(event) {
+  const id = ++navigationId;
+  const activeRoute = getRoute();
+  const destination = getMapDestination(window.location.hash);
+  const page = document.querySelector("#page");
+  const labels = document.querySelector(".map-waypoints");
+  const changeDestination = currentView !== destination;
+  const animateRoute = currentView !== null && changeDestination && !motionQuery.matches;
+  currentView = destination;
+  page.getAnimations().forEach(animation => animation.cancel());
+  labels.inert = true;
+  landscape?.setRoute(destination);
+  // Retain the persistent shell so the same terrain rotates between views.
+  if (animateRoute) {
+    page.inert = true;
+    await page.animate([
+      { opacity: 1, transform: "perspective(1400px) rotateY(0deg)" },
+      { opacity: 0, transform: "perspective(1400px) translateX(-32px) rotateY(-10deg) translateZ(-50px)" }
+    ], { duration: 220, fill: "forwards" }).finished.catch(() => {});
+  }
+  if (id !== navigationId) return;
   clearIntroAnimations();
   clearProjectPageAnimations();
   clearTypewriter();
-  const activeRoute = getRoute();
-  renderShell(activeRoute);
-  routes[activeRoute](document.querySelector("#page"));
-  initContourBackground();
+  document.documentElement.dataset.view = activeRoute;
+  page.classList.toggle("page--map", activeRoute === "map");
+  page.inert = false;
+  labels.inert = activeRoute !== "map";
+  labels.setAttribute("aria-hidden", String(activeRoute !== "map"));
+  const routebar = document.querySelector(".section-routebar");
+  routebar.hidden = activeRoute === "map";
+  const names = { map: "Map", about: "Intro / About", skills: "Intro / Skills", projects: "Projects", contact: "Contact / Links" };
+  document.querySelector(".current-destination").textContent = names[destination];
+  document.querySelectorAll(".nav a").forEach(link => {
+    if (link.hash === `#${activeRoute}`) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  document.querySelector(".footer-map-link").hidden = activeRoute === "map";
+  routes[activeRoute](page);
+  mapControls.sync();
+  document.title = `${names[destination]} | Logan Larrondo Portfolio`;
   window.scrollTo(0, 0);
-  if (event) document.querySelector("#page").focus({ preventScroll: true });
+  if (event) page.focus({ preventScroll: true });
+  let enterAnimation = null;
+  if (animateRoute) {
+    enterAnimation = page.animate([
+      { opacity: 0, transform: "perspective(1400px) translateX(42px) rotateY(10deg) translateZ(-50px)" },
+      { opacity: 1, transform: "none" }
+    ], { duration: 680, easing: "cubic-bezier(.16,1,.3,1)" });
+  }
+  // Remove the finished exit animation without leaving the page transparent.
+  page.getAnimations().filter(animation => animation.playState === "finished").forEach(animation => animation.cancel());
+  const [, anchor, projectId] = window.location.hash.slice(1).split("/");
+  const targetId = activeRoute === "intro" && ["about", "skills"].includes(anchor)
+    ? anchor : activeRoute === "projects" ? projectId : null;
+  const alignDestination = () => {
+    if (id === navigationId && targetId) document.getElementById(targetId)?.scrollIntoView({ block: "start" });
+  };
+  if (targetId) {
+    requestAnimationFrame(alignDestination);
+    // Perspective changes element bounds. Align once more after the orbit settles.
+    enterAnimation?.finished.then(alignDestination).catch(() => {});
+  }
+  document.querySelector(".route-announcement").textContent = `${names[destination]}. ${activeRoute === "map" ? "Choose a waypoint to explore." : "Return to map is available above the content."}`;
 }
 
 //#region Intro page
@@ -222,7 +289,7 @@ function renderIntro(root) {
       </div>
     </section>
 
-    <section class="skills-section intro-section glass-panel" aria-labelledby="skills-title" data-intro-reveal>
+    <section class="skills-section intro-section glass-panel" id="skills" aria-labelledby="skills-title" data-intro-reveal>
       <div class="skills-intro">
         <span class="section-kicker">03 / Skills</span>
         <h2 id="skills-title">Skills</h2>
@@ -339,18 +406,6 @@ function renderProjectPreviewCard(project) {
 //#endregion
 
 //#region Animation init and cleanup
-function clearContourBackground() {
-  if (contourBackground) {
-    contourBackground.stop();
-    contourBackground = null;
-  }
-}
-
-function initContourBackground() {
-  const canvas = document.querySelector(".contour-background");
-  contourBackground = createContourBackground(canvas);
-}
-
 function clearIntroAnimations() {
   if (introAnimations) {
     introAnimations.stop();
@@ -572,12 +627,12 @@ function renderContact(root) {
       </div>
 
       <div class="link-console" aria-label="Contact links">
-        <a class="contact-copy-email"
+        <button class="contact-copy-email"
           type="button"
           data-email="lrlarrondo1@gmail.com">
           <span>Email</span>
           <strong>lrlarrondo1@gmail.com (Click to copy)</strong>
-        </a>
+        </button>
         <a href="https://github.com/LRLogan" target="_blank">
           <span>GitHub</span>
           <strong>LRLogan</strong>
@@ -586,17 +641,18 @@ function renderContact(root) {
           <span>LinkedIn</span>
           <strong>Logan Larrondo</strong>
         </a>
-        <a
+        <button
           class="resume-toggle"
           type="button"
+          aria-controls="resume-panel"
           aria-expanded="false">
           <span>Resume</span>
           <strong>View Resume</strong>
-        </a>
+        </button>
       </div>
 
       <div class ="resume-container">
-        <div class="resume-panel" aria-hidden="true">
+        <div class="resume-panel" id="resume-panel" aria-hidden="true" inert>
           <a class="resume-download basic-info-btn" href="${resumePdf}" download>
             Download Resume as PDF
           </a>
@@ -634,6 +690,8 @@ copyEmailButton?.addEventListener("click", async () => {
   resumeButton?.addEventListener("click", () => {
   const isOpen =
     resumePanel.classList.toggle("is-open");
+  resumePanel.inert = !isOpen;
+  resumePanel.setAttribute("aria-hidden", String(!isOpen));
 
   resumeButton.setAttribute(
     "aria-expanded",
@@ -645,5 +703,35 @@ copyEmailButton?.addEventListener("click", async () => {
 }
 //#endregion
 
+renderShell(getRoute());
+const mapControls = createMapControls(app, () => landscape, motionQuery);
+document.querySelector(".skip-to-content").addEventListener("click", event => {
+  event.preventDefault();
+  document.querySelector("#page").focus({ preventScroll: true });
+});
+function returnToMap(event) {
+  if (event.key === "Escape" && getRoute() !== "map" && !event.defaultPrevented) setRoute("map");
+}
+window.addEventListener("keydown", returnToMap);
 window.addEventListener("hashchange", render);
 render();
+
+import("./animations/topographicMap.js").then(({ createLandscape }) => {
+  landscape = createLandscape(document.querySelector(".topographic-layer"), document.querySelector(".map-waypoints"), motionQuery.matches);
+  mapControls.apply();
+  landscape.setRoute(currentView);
+  document.querySelector(".topographic-layer").classList.remove("is-loading");
+  document.querySelector(".map-waypoints").classList.remove("is-loading");
+}).catch(error => {
+  console.warn("The 3D map is unavailable; using the contour fallback.", error);
+});
+
+if (import.meta.hot) import.meta.hot.dispose(() => {
+  landscape?.stop();
+  mapControls.stop();
+  clearIntroAnimations();
+  clearProjectPageAnimations();
+  clearTypewriter();
+  window.removeEventListener("hashchange", render);
+  window.removeEventListener("keydown", returnToMap);
+});
