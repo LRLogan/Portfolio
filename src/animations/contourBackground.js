@@ -1,4 +1,4 @@
-// Fixed contour-map background inspired by the original p5 sketch.
+// Canvas-sized contour animation inspired by the original p5 sketch.
 // Tweak this CONFIG object to change the density, speed, colors, and glow.
 const CONFIG = {
   cellSize: 11,
@@ -12,12 +12,17 @@ const CONFIG = {
 };
 
 export function createContourBackground(canvas) {
-  if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!canvas) {
     return { stop() {} };
   }
 
   const context = canvas.getContext("2d", { alpha: true });
+  if (!context) return { stop() {} };
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   let animationFrame = 0;
+  let stopped = false;
+  let visible = true;
+  let lastPaint = 0;
   let time = 0;
   let width = 0;
   let height = 0;
@@ -26,24 +31,42 @@ export function createContourBackground(canvas) {
   let field = [];
 
   function resize() {
+    if (stopped) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    width = window.innerWidth;
-    height = window.innerHeight;
+    width = Math.max(1, canvas.clientWidth);
+    height = Math.max(1, canvas.clientHeight);
     canvas.width = Math.ceil(width * dpr);
     canvas.height = Math.ceil(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     cols = Math.ceil(width / CONFIG.cellSize);
     rows = Math.ceil(height / CONFIG.cellSize);
+    paint();
   }
 
-  function draw() {
-    time += CONFIG.speed;
+  function paint() {
     generateField();
     drawBackground();
     drawContours();
+  }
+
+  function draw(now) {
+    if (stopped || document.hidden || !visible || motionQuery.matches) return;
+    // Preserve the original movement speed while limiting canvas work to 24fps.
+    const elapsed = lastPaint ? now - lastPaint : 0;
+    if (!lastPaint || elapsed >= 1000 / 24) {
+      time += CONFIG.speed * Math.min(elapsed, 100) / (1000 / 60);
+      lastPaint = now;
+      paint();
+    }
     animationFrame = requestAnimationFrame(draw);
+  }
+
+  function syncMotion() {
+    cancelAnimationFrame(animationFrame);
+    lastPaint = 0;
+    if (stopped || document.hidden || !visible) return;
+    if (motionQuery.matches) paint();
+    else animationFrame = requestAnimationFrame(draw);
   }
 
   function generateField() {
@@ -151,13 +174,25 @@ export function createContourBackground(canvas) {
   }
 
   resize();
-  window.addEventListener("resize", resize);
-  draw();
+  const sizeObserver = new ResizeObserver(resize);
+  sizeObserver.observe(canvas);
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncMotion();
+  });
+  visibilityObserver.observe(canvas);
+  document.addEventListener("visibilitychange", syncMotion);
+  motionQuery.addEventListener("change", syncMotion);
+  syncMotion();
 
   return {
     stop() {
+      stopped = true;
       cancelAnimationFrame(animationFrame);
-      window.removeEventListener("resize", resize);
+      sizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      document.removeEventListener("visibilitychange", syncMotion);
+      motionQuery.removeEventListener("change", syncMotion);
     }
   };
 }
