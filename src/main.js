@@ -21,7 +21,7 @@ const routes = {
 
 const app = document.querySelector("#app");
 let landscape = null;
-let originalBackground = null;
+let footerBackground = null;
 let currentView = null;
 let navigationId = 0;
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -89,7 +89,6 @@ function renderShell(activeRoute) {
     <div class="site-shell">
       <a class="skip-to-content" href="#page">Skip to content</a>
       <div class="topographic-layer is-loading" aria-hidden="true"></div>
-      <canvas class="contour-background original-contours" aria-hidden="true"></canvas>
       <div class="background-softener" aria-hidden="true"></div>
       <nav class="map-waypoints is-loading" aria-label="Map waypoints">${renderWaypoints()}</nav>
       <header class="topbar">
@@ -123,9 +122,12 @@ function renderNavLink(route, label, activeRoute) {
 function renderFooter() {
   return `
     <footer class="site-footer">
-      <span>Logan Larrondo</span>
-      <a href="#map" class="footer-map-link">Return to map <span aria-hidden="true">↗</span></a>
-      <a href="#contact">Contact</a>
+      <canvas class="footer-contours" aria-hidden="true"></canvas>
+      <div class="footer-content">
+        <span>Logan Larrondo</span>
+        <a href="#map" class="footer-map-link">Return to map <span aria-hidden="true">↗</span></a>
+        <a href="#contact">Contact</a>
+      </div>
     </footer>
   `;
 }
@@ -156,12 +158,6 @@ async function render(event) {
   clearProjectPageAnimations();
   clearTypewriter();
   document.documentElement.dataset.view = activeRoute;
-  if (activeRoute === "map") {
-    originalBackground?.stop();
-    originalBackground = null;
-  } else if (!originalBackground) {
-    originalBackground = createContourBackground(document.querySelector(".original-contours"));
-  }
   page.classList.toggle("page--map", activeRoute === "map");
   page.inert = false;
   labels.inert = activeRoute !== "map";
@@ -201,7 +197,7 @@ async function render(event) {
     // Perspective changes element bounds. Align once more after the orbit settles.
     enterAnimation?.finished.then(alignDestination).catch(() => {});
   }
-  document.querySelector(".route-announcement").textContent = `${names[destination]}. ${activeRoute === "map" ? "Choose a waypoint to explore." : "Return to map is available above the content."}`;
+  document.querySelector(".route-announcement").textContent = `${names[destination]}. ${activeRoute === "map" ? "Explore a featured project or click a map waypoint." : "Return to map is available above the content."}`;
 }
 
 //#region Intro page
@@ -714,6 +710,7 @@ copyEmailButton?.addEventListener("click", async () => {
 //#endregion
 
 renderShell(getRoute());
+footerBackground = createContourBackground(document.querySelector(".footer-contours"));
 const mapControls = createMapControls(app, () => landscape, motionQuery);
 document.querySelector(".skip-to-content").addEventListener("click", event => {
   event.preventDefault();
@@ -738,7 +735,7 @@ import("./animations/topographicMap.js").then(({ createLandscape }) => {
 
 if (import.meta.hot) import.meta.hot.dispose(() => {
   landscape?.stop();
-  originalBackground?.stop();
+  footerBackground?.stop();
   mapControls.stop();
   clearIntroAnimations();
   clearProjectPageAnimations();

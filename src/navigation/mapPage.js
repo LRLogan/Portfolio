@@ -1,4 +1,14 @@
 import { waypoints } from '../data/topography.js';
+import { featuredProjectIds, projects, projectCategories } from '../data/projects.js';
+
+function renderFeaturedPreview(id) {
+  const project = projects.find(project => project.id === id);
+  const category = projectCategories.find(category => category.projectIds.includes(id));
+  return `<a class="map-featured-card" href="#projects/${category.id}/${project.id}">
+    <span class="map-featured-image"><img src="${project.media}" alt="" width="320" height="320" loading="lazy" decoding="async" /></span>
+    <span class="map-featured-copy"><strong>${project.title}</strong></span>
+  </a>`;
+}
 
 export function renderWaypoints() {
   return waypoints.map(point => `
@@ -19,12 +29,13 @@ export function renderMap(root) {
     <section class="portfolio-map" aria-labelledby="map-title">
       <div class="map-introduction">
         <span class="banner-code">// Game / Simulation / Systems</span>
-        <h1 id="map-title">Logan<br>Larrondo</h1>
+        <h1 id="map-title">Logan<br> Larrondo</h1>
         <p>Game / simulation developer, systems designer, with a specialty in source / quality control, build pipelines, and algorithmic programming.</p>
-        <a class="map-project-link" href="#projects">Explore my projects <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="map-reading-note"><span class="map-cross" aria-hidden="true">+</span><span>CHOOSE A WAYPOINT<br><small>Explore the work and the thinking behind it.</small></span></div>
-      <div class="map-survey" aria-hidden="true"><span>LL / PORTFOLIO</span><i></i><span>GAME DEVELOPMENT · SIMULATION · TOOLS</span></div>
+      <section class="map-featured" aria-labelledby="map-featured-title">
+        <div class="map-featured-heading"><h2 id="map-featured-title">Featured projects</h2></div>
+        <div class="map-featured-list">${featuredProjectIds.map(renderFeaturedPreview).join('')}</div>
+      </section>
       <div class="map-controls" role="group" aria-label="Map controls">
         <button type="button" data-map-control="view" aria-label="Switch to overhead view" aria-pressed="false" title="Overhead view">◇</button>
         <button type="button" data-map-control="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
@@ -32,7 +43,10 @@ export function renderMap(root) {
         <button type="button" data-map-control="palette" aria-label="Use blue contour lines" aria-pressed="false" title="Change contour color"><span class="map-palette-dot"></span></button>
         <button type="button" data-map-control="motion" aria-label="Pause map motion" aria-pressed="false" title="Pause map motion">Ⅱ</button>
       </div>
-      <p class="map-gesture-hint"><span aria-hidden="true">✛</span> DRAG TO ROTATE <span aria-hidden="true">/</span> SELECT A WAYPOINT</p>
+      <div class="map-readout">
+        <div class="map-survey" aria-hidden="true"><span>LL / PORTFOLIO</span><i></i><span>GAME DEVELOPMENT · SIMULATION · TOOLS</span></div>
+        <div class="map-gesture-hint"><span class="map-gesture-action"><span aria-hidden="true">✛</span> DRAG TO ROTATE</span><span class="map-gesture-action"><span aria-hidden="true">↗</span> CLICK A WAYPOINT TO EXPLORE</span></div>
+      </div>
     </section>
   `;
 }

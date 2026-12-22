@@ -132,7 +132,7 @@ export function createLandscape(container, labels, reducedMotion) {
   let pointerX = 0, pointerY = 0, parallaxX = 0, parallaxY = 0;
   let dragTurn = 0, dragTilt = 0;
   const projected = new THREE.Vector3();
-  let heroBottom = 0;
+  let heroBottom = 0, navigationHeight = 0, featuredBounds = null;
 
   function resize() {
     if (stopped) return;
@@ -141,13 +141,29 @@ export function createLandscape(container, labels, reducedMotion) {
     camera.aspect = width / height;
     camera.fov = width < 760 ? 55 : 37;
     camera.updateProjectionMatrix();
+    const overheadButton = document.querySelector('[data-map-control="view"]');
+    const mapShift = routeName === 'map'
+      ? 2 * (overheadButton?.getBoundingClientRect().width ?? (width < 760 ? 30 : 36))
+      : 0;
+    const mapVerticalOffset = routeName === 'map' && width >= 760 ? -Math.min(36, height * .04) : 0;
+    // An off-axis camera shifts the terrain and its projected waypoints together.
+    if (mapShift || mapVerticalOffset) camera.setViewOffset(width, height, -mapShift, mapVerticalOffset, width, height);
+    else camera.clearViewOffset();
     anchors.forEach(anchor => {
       anchor.width = anchor.element.offsetWidth;
       anchor.height = anchor.element.offsetHeight;
+      anchor.cardHeight = anchor.element.querySelector('.waypoint-card').offsetHeight;
     });
     const hero = document.querySelector('.map-introduction');
+    navigationHeight = document.querySelector('.topbar').offsetHeight;
     // Layout offsets stay stable while the page rotates during navigation.
     heroBottom = hero ? hero.offsetTop + hero.offsetHeight + document.querySelector('#page').offsetTop : 0;
+    const featured = document.querySelector('.map-featured');
+    featuredBounds = featured && width >= 760 ? {
+      right: featured.offsetLeft + featured.offsetWidth,
+      top: featured.offsetTop + document.querySelector('#page').offsetTop,
+      bottom: featured.offsetTop + document.querySelector('#page').offsetTop + featured.offsetHeight,
+    } : null;
     if (width < 760) {
       targetDistance = routeName === 'map' ? 28 : 26;
       targetOffset = routeName === 'map' ? .3 : 4.3;
@@ -232,7 +248,15 @@ export function createLandscape(container, labels, reducedMotion) {
         const rawY = (-projected.y * .5 + .5) * height;
         const y = width < 760
           ? clamp(rawY, Math.max(height * .43, heroBottom + anchor.height + 16), height - 190)
-          : clamp(rawY, 185, height - 130);
+          : clamp(rawY, navigationHeight + anchor.height + 12, height - 130);
+        // Let a label clear the project row while its stem stays on the terrain.
+        const cardTop = y - anchor.height;
+        const crossesProjects = featuredBounds && cardTop < featuredBounds.bottom
+          && cardTop + anchor.cardHeight > featuredBounds.top;
+        const labelOffset = crossesProjects
+          ? clamp(featuredBounds.right + 16 - (x - halfLabel), 0, width - 16 - (x + halfLabel))
+          : 0;
+        anchor.element.style.setProperty('--waypoint-label-offset', `${labelOffset}px`);
         anchor.element.style.left = `${x}px`;
         anchor.element.style.top = `${y}px`;
         anchor.element.style.zIndex = String(20 + Math.round((1-projected.z) * 100));
