@@ -483,6 +483,15 @@ function renderProjects(root) {
       toggle.setAttribute("aria-expanded", String(isOpen));
       toggle.textContent = isOpen ? "Close case study" : "Read case study";
       detail.hidden = !isOpen;
+      if (!isOpen) {
+        detail.querySelectorAll('.project-animation-toggle[aria-pressed="true"]').forEach((button) => setProjectAnimationState(button, false));
+      }
+    });
+  });
+
+  root.querySelectorAll(".project-animation-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+      setProjectAnimationState(button, button.getAttribute("aria-pressed") !== "true");
     });
   });
 
@@ -551,19 +560,23 @@ function renderProjectCard(project, isOpen) {
           <p>${project.goals}</p>
         </header>
         <ol class="project-process" role="list">
-          ${project.process.map((step, index) => `
-            <li>
-              <span class="project-step-number" aria-hidden="true">0${index + 1}</span>
-              <div>
-                <h5>${step.heading}</h5>
-                <p>${step.body}</p>
-              </div>
-            </li>
-          `).join("")}
+          ${project.process.map(renderProjectStep).join("")}
         </ol>
+        ${project.gallery?.length ? `
+          <section class="project-gallery" aria-labelledby="${project.id}-gallery-title">
+            <header>
+              <span class="section-kicker">Project media</span>
+              <h4 id="${project.id}-gallery-title">${project.galleryTitle ?? "Project gallery"}</h4>
+              <p>Select an image to view it at full size.</p>
+            </header>
+            <div class="project-gallery-grid">
+              ${project.gallery.map(renderProjectFigure).join("")}
+            </div>
+          </section>
+        ` : ""}
         ${project.notes?.length ? `
           <details class="project-notes">
-            <summary>Technical notes</summary>
+            <summary>${project.notesLabel ?? "Technical notes"}</summary>
             <div class="project-notes-content">
               ${project.notes.map((note) => `
                 <section>
@@ -574,10 +587,67 @@ function renderProjectCard(project, isOpen) {
             </div>
           </details>
         ` : ""}
+        ${project.references?.length ? `
+          <section class="project-references" aria-labelledby="${project.id}-references-title">
+            <h4 id="${project.id}-references-title">References used</h4>
+            ${project.references.some((reference) => reference.description) ? `
+              <ul class="project-reference-list">
+                ${project.references.map((reference) => `
+                  <li>
+                    ${reference.description ? `<p>${reference.description}</p>` : ""}
+                    <a href="${reference.href}" target="_blank" rel="noopener">${reference.label}</a>
+                  </li>
+                `).join("")}
+              </ul>
+            ` : renderProjectLinks(project.references)}
+          </section>
+        ` : ""}
         ${renderProjectLinks(project.links)}
       </section>
     </article>
   `;
+}
+
+function renderProjectStep(step, index) {
+  // Side placement is opt-in; omitted or unknown values keep the existing flow.
+  const placement = step.media && ["left", "right"].includes(step.mediaPlacement)
+    ? step.mediaPlacement : "stacked";
+  return `
+    <li>
+      <span class="project-step-number" aria-hidden="true">0${index + 1}</span>
+      <div class="project-step-body">
+        <div class="project-step-content" data-media-placement="${placement}">
+          <div class="project-step-copy">
+            <h5>${step.heading}</h5>
+            <p>${step.body}</p>
+          </div>
+          ${step.media ? renderProjectFigure(step.media) : ""}
+        </div>
+      </div>
+    </li>
+  `;
+}
+
+function renderProjectFigure(media) {
+  return `
+    <figure class="project-figure${media.wide ? " project-figure--wide" : ""}${media.animated ? " project-figure--animation" : ""}">
+      <a class="project-figure-link" href="${media.src}" target="_blank" rel="noopener" aria-label="Open full-size media: ${media.caption}">
+        <img src="${media.poster ?? media.src}" alt="${media.alt}" width="${media.width}" height="${media.height}" loading="lazy" decoding="async" />
+      </a>
+      <figcaption>
+        <span>${media.caption}</span>
+        ${media.animated ? `<button type="button" class="basic-info-btn project-animation-toggle" aria-pressed="false" aria-label="Play animation: ${media.caption}" data-animation-src="${media.src}" data-poster-src="${media.poster}" data-animation-label="${media.caption}">Play animation</button>` : ""}
+      </figcaption>
+    </figure>
+  `;
+}
+
+function setProjectAnimationState(button, isPlaying) {
+  const image = button.closest(".project-figure").querySelector("img");
+  image.src = isPlaying ? button.dataset.animationSrc : button.dataset.posterSrc;
+  button.setAttribute("aria-pressed", String(isPlaying));
+  button.setAttribute("aria-label", `${isPlaying ? "Stop" : "Play"} animation: ${button.dataset.animationLabel}`);
+  button.textContent = isPlaying ? "Stop animation" : "Play animation";
 }
 
 function renderProjectLinks(links) {
@@ -596,9 +666,9 @@ function renderProjectMedia(project) {
       return `
         <img
           src="${project.media}"
-          alt="${project.title} preview"
+          alt="${project.mediaAlt ?? `${project.title} preview`}"
           loading="lazy"
-          class="project-image"
+          class="project-image${project.mediaFit === "contain" ? " project-image--contain" : ""}"
         />
       `;
 

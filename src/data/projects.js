@@ -7,6 +7,14 @@ import ccropsIntroPic from "../media/CCropsIntroPic.png";
 import fruitNinjaIntroPic from "../media/FruitNinjaIntroPic.png";
 import questRandIntroPic from "../media/QuestRandIntroImg.png";
 import wireframeIntroPic from "../media/WireframeVisIntroImg.png";
+import f1LapTimeImg from "../media/OpenF1Intro_LapTime.png";
+import f1TiresImg from "../media/OpenF1Intro_Tires.png";
+import f1PitStopImg from "../media/OpenF1Intro_PitStop.png";
+import tinyIslesImg1 from "../media/LittleIsles_Img1.png";
+import tinyIslesImg2 from "../media/LittleIsles_Img2.png";
+import tinyIslesImg3 from "../media/LittleIsles_Img3.png";
+import tinyIslesDiagram from "../media/LittleIsles_CodeDiagram.png";
+import tinyIslesAnimation from "../media/LittleIslesGIF.gif";
 
 // Display order within each discipline is editorial.
 export const projectCategories = [
@@ -20,20 +28,120 @@ export const projectCategories = [
     id: "simulation",
     title: "Simulation & GIS",
     description: "Terrain pipelines, live data, and autonomous agents",
-    projectIds: ["LiDAR-Terrain-Pipeline", "Traffic-Visualizer", "NPC-World"]
+    projectIds: ["Tiny-Isles", "LiDAR-Terrain-Pipeline", "Traffic-Visualizer", "NPC-World"]
   },
   {
     id: "tools",
     title: "Tools & Systems",
     description: "Rendering, procedural generation, and developer tools",
-    projectIds: ["Wireframe-Heightmap-Visualizer", "Procedural-Environment-Generator", "Ancient-Tracker-CLI", "Quest-Randomizer"]
+    projectIds: ["F1-Strategy-Dashboard", "Wireframe-Heightmap-Visualizer", "Procedural-Environment-Generator", "Ancient-Tracker-CLI", "Quest-Randomizer"]
   }
 ];
 
-// Featured projects for intro page
-export const featuredProjectIds = ["Gizmo-Go-Kartz", "Wireframe-Heightmap-Visualizer", "LiDAR-Terrain-Pipeline"];
+// Shared featured projects for the map and intro pages.
+export const featuredProjectIds = ["F1-Strategy-Dashboard", "Wireframe-Heightmap-Visualizer", "LiDAR-Terrain-Pipeline"];
 
 export const projects = [
+  {
+    id: "F1-Strategy-Dashboard",
+    title: "F1 Strategy Dashboard",
+    role: "Personal data visualization project",
+    summary: "I built a strategy dashboard for past Formula 1 races using real race data and car telemetry. Graphs and charts update in real time as users change the information they want to explore.",
+    mediaType: "image",
+    media: f1LapTimeImg,
+    mediaAlt: "F1 dashboard comparing driver lap times during the 2025 Australian Grand Prix practice session",
+    mediaFit: "contain",
+    tags: ["Python", "Pandas", "JavaScript", "OpenF1 API"],
+    goals: "I wanted to learn Python and explore data analytics through a sport I enjoy, while getting familiar with technologies used in motorsport software. The dashboard brings historical session data into an interface for comparing lap times, tire strategy, and pit stops.",
+    process: [
+      {
+        heading: "Build the tutorial foundation",
+        body: "I followed the OpenF1 tutorial linked below to build the core strategy dashboard. Starting from a working example gave me something concrete to study as I learned how the data and visualizations fit together."
+      },
+      {
+        heading: "Learn through the working code",
+        body: "I went back through the dashboard to learn Python syntax and understand what each library was doing for me. Using the script as a practical example helped me connect language concepts with the data preparation and charts I could see on screen."
+      },
+      {
+        heading: "Extend the dashboard independently",
+        body: "With a better understanding of the foundation, I returned to development on my own and added more detail and functionality. The result lets users select what to display and generates the corresponding charts from real session data."
+      }
+    ],
+    galleryTitle: "Dashboard views",
+    gallery: [
+      { src: f1LapTimeImg, width: 1712, height: 832, wide: true, alt: "Line chart comparing lap times for multiple F1 drivers", caption: "Lap times by driver" },
+      { src: f1TiresImg, width: 1702, height: 837, alt: "Horizontal chart showing tire compounds and stint lengths for each driver", caption: "Tire strategy by driver" },
+      { src: f1PitStopImg, width: 1701, height: 835, alt: "Bar chart comparing time in the pits across drivers and laps", caption: "Pit stop times by driver" }
+    ],
+    references: [
+      { label: "Original OpenF1 tutorial", href: "https://github.com/bordanattila/OpenF1_tutorial" }
+    ],
+    links: [
+      { label: "Repository", href: "https://github.com/LRLogan/PersonalTests/tree/main/Python/OpenF1_tutorial-main" }
+    ]
+  },
+  {
+    id: "Tiny-Isles",
+    title: "Tiny Isles",
+    role: "Solo procedural simulation project",
+    summary: "A cozy mini island generator built with height-aware Wave Function Collapse and smaller spatial algorithms. Users can experiment with generation settings and explore each island using a custom 3D viewer camera controller.",
+    mediaType: "image",
+    media: tinyIslesImg1,
+    mediaAlt: "A generated island with terraced grass, ramps, autumn trees, and small market stalls",
+    mediaFit: "contain",
+    tags: ["C#", "Unity", "3D WFC"],
+    goals: "I wanted to make a small, playful island generator while learning how height-aware Wave Function Collapse could work within a larger simulation. Adjustable generation settings and a custom camera make the results easy to explore.",
+    process: [
+      {
+        heading: "Research height-aware WFC",
+        body: "I studied Wave Function Collapse and how its constraints could account for height as well as neighboring tiles. The challenge was understanding how that initial terrain solution would connect to later stages of the simulation, rather than treating the solver as a standalone system."
+      },
+      {
+        heading: "Plan the simulation layers",
+        body: "I organized the simulation around a manager that connects the settings, interface, camera, and generator. Within the generation pipeline, IslandShape creates the initial terrain, IslandRefinement reshapes it, and later stages add ramps and decorations. The diagram shows how these components connect and where the WFC scripts support the pipeline.",
+        mediaPlacement: "left",
+        media: { src: tinyIslesDiagram, width: 572, height: 872, alt: "Tiny Isles architecture diagram connecting the simulation manager, generation settings, WFC, island shape, refinement, ramps, decorations, and creation animation", caption: "Simulation architecture and generation pipeline" }
+      },
+      {
+        heading: "Build up the island layer by layer",
+        body: "I developed the base terrain first, then added refinement and smaller spatial systems before finishing with decorative details. Building each layer on top of the previous output made the system easier to expand as development progressed. I also added generation controls and a custom 3D camera so users could adjust the settings and inspect different results."
+      }
+    ],
+    galleryTitle: "Generated islands and animation",
+    gallery: [
+      { src: tinyIslesImg1, width: 695, height: 457, wide: true, alt: "A compact island with grassy terraces, colorful trees, stalls, and ramps", caption: "Terraces, ramps, and decorative details" },
+      { src: tinyIslesImg2, width: 502, height: 425, alt: "A generated island with a raised sandy platform, trees, and a market stall", caption: "A different island layout" },
+      { src: tinyIslesImg3, width: 607, height: 357, alt: "A densely planted island surrounded by water and rocks", caption: "Another variation of the generated terrain" },
+      { src: tinyIslesAnimation, poster: tinyIslesImg1, animated: true, width: 1280, height: 720, wide: true, alt: "Animated demonstration of Tiny Isles", caption: "Tiny Isles in motion" }
+    ],
+    notesLabel: "Development notes",
+    notes: [
+      {
+        heading: "What went well",
+        body: "I stayed motivated throughout the project and enjoyed developing it. A few searches on the Unity Asset Store gave me suitable free assets, and online documentation helped me work through unfamiliar concepts. Once the core pieces were in place, the modular structure made later additions easier to build."
+      },
+      {
+        heading: "Challenges",
+        body: "The overall code complexity and the interactions between systems made this a difficult project. Using height-aware WFC for the first time was a challenge throughout development, especially when working out how its output should support the other generation layers."
+      },
+      {
+        heading: "What I would change next time",
+        body: "I would spend more time researching the integration of the whole system before starting implementation, rather than focusing mainly on how 3D WFC works. Planning the relationships between layers earlier would reduce confusion about where new behavior belongs and how it affects the rest of the simulation."
+      },
+      {
+        heading: "What I want to improve",
+        body: "The visual assets are free Unity Asset Store assets, which saved development time. Given more time, I would like to create my own procedural assets and explore that side of the project, even though art is not my main discipline.<br><br>The program is lightweight enough that a few implementation shortcuts did not noticeably affect performance. Before expanding it further, I want to revisit those choices and keep the growing simulation as efficient as possible."
+      }
+    ],
+    references: [
+      { description: "Core implementation of Wave Function Collapse:", label: "WFC · Model.cs", href: "https://github.com/mxgmn/WaveFunctionCollapse/blob/master/Model.cs" },
+      { description: "Understanding Wave Function Collapse and constraint solving:", label: "Wave Function Collapse Explained", href: "https://www.boristhebrave.com/2020/04/13/wave-function-collapse-explained/" },
+      { description: "Tile-based Wave Function Collapse implementation:", label: "WFC · SimpleTiledModel.cs", href: "https://github.com/mxgmn/WaveFunctionCollapse/blob/master/SimpleTiledModel.cs" }
+    ],
+    links: [
+      { label: "Repository", href: "https://github.com/LRLogan/IGME560/tree/main/IGME661/FinalProj/IGME661Final" }
+    ]
+  },
   {
     id: "Wireframe-Heightmap-Visualizer",
     title: "Wireframe Heightmap Visualizer",

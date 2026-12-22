@@ -1359,6 +1359,8 @@ button.project-toggle:hover {
   object-fit: cover;
 }
 
+.project-image--contain { object-fit: contain; }
+
 /* The StoryMap cover includes text near the left edge. */
 #LiDAR-Terrain-Pipeline .project-image,
 .project-preview-card[href$="/LiDAR-Terrain-Pipeline"] > img {
@@ -1468,6 +1470,39 @@ button.project-toggle:hover {
   font: 700 0.85rem/1.25 ui-monospace, monospace;
 }
 
+.project-step-body {
+  min-width: 0;
+  container: project-step / inline-size;
+}
+
+.project-step-copy { min-width: 0; }
+
+/* Use the step's available width, including when it appears in a narrow column. */
+@container project-step (min-width: 500px) {
+  .project-step-content[data-media-placement="left"],
+  .project-step-content[data-media-placement="right"] {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+    grid-template-areas: "media copy";
+    align-items: start;
+    gap: 24px;
+  }
+
+  .project-step-content[data-media-placement="right"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+    grid-template-areas: "copy media";
+  }
+
+  .project-step-content[data-media-placement="left"] > .project-step-copy,
+  .project-step-content[data-media-placement="right"] > .project-step-copy { grid-area: copy; }
+
+  .project-step-content[data-media-placement="left"] > .project-figure,
+  .project-step-content[data-media-placement="right"] > .project-figure {
+    grid-area: media;
+    margin-top: 0;
+  }
+}
+
 .project-process h5,
 .project-notes h5 {
   margin: 0 0 8px;
@@ -1505,11 +1540,84 @@ button.project-toggle:hover {
   line-height: 1.65;
 }
 
-.project-notes-content a {
+.project-notes-content a,
+.project-reference-list a {
   color: var(--accent-2);
   text-decoration: underline;
   text-underline-offset: 0.15em;
   overflow-wrap: anywhere;
+}
+
+.project-gallery,
+.project-references {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.project-gallery h4,
+.project-references h4 {
+  margin: 8px 0 12px;
+  color: var(--text);
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+}
+
+.project-gallery header p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.project-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.project-figure {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.project-figure--wide { grid-column: 1 / -1; }
+.project-process .project-figure { margin-top: 20px; }
+.project-figure-link { display: block; }
+.project-figure-link:focus-visible { outline-offset: -4px; }
+.project-figure img { display: block; width: 100%; height: auto; }
+.project-figure--animation img { aspect-ratio: 16 / 9; object-fit: contain; }
+.project-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--accent-2);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.project-animation-toggle { flex-shrink: 0; }
+.project-references .project-links { display: flex; flex-wrap: wrap; }
+
+.project-reference-list {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.project-reference-list p { margin: 0 0 4px; }
+
+@media (max-width: 600px) {
+  .project-gallery-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Contact */
